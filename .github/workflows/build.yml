@@ -1,0 +1,54 @@
+name: Build PoE2 Auto-Flask
+
+# Roda quando você manda código pro GitHub ou clica em "Run workflow"
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-14            # Mac com Apple Silicon (M1/M2...)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependências
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller mss numpy pillow pyobjc-framework-Quartz pyobjc-framework-Cocoa pyobjc-framework-ApplicationServices
+      - name: Gerar o app
+        run: |
+          python -m PyInstaller --noconfirm --clean --windowed \
+            --name PoE2AutoFlask \
+            --osx-bundle-identifier com.lucjedi.poe2autoflask \
+            poe2_autoflask_mac.py
+          cd dist && ditto -c -k --keepParent PoE2AutoFlask.app PoE2AutoFlask-mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PoE2AutoFlask-mac
+          path: dist/PoE2AutoFlask-mac.zip
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependências
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller mss numpy pillow opencv-python pytesseract pywin32 pydirectinput vgamepad interception-python
+      - name: Gerar o exe
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --noconsole `
+            --name PoE2AutoFlask `
+            --collect-all vgamepad `
+            --collect-all interception `
+            --hidden-import win32gui --hidden-import win32api `
+            poe2_autoflask_gui.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PoE2AutoFlask-windows
+          path: dist/PoE2AutoFlask.exe
