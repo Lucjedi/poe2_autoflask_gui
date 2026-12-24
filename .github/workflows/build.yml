@@ -7,10 +7,11 @@ on:
 
 jobs:
   mac:
-    runs-on: macos-14            # Mac com Apple Silicon (M1/M2...)
+    runs-on: macos-latest        # Mac com Apple Silicon (macOS 14 foi aposentado)
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Dependências
@@ -31,9 +32,14 @@ jobs:
 
   windows:
     runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      # o vgamepad abre o instalador do driver na instalação e trava
+      # esperando clique; no GitHub não tem ninguém para clicar
+      VGAMEPAD_SKIP_VIGEMBUS_INSTALL: "true"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Dependências
