@@ -3,6 +3,8 @@ name: Build PoE2 Auto-Flask
 # Roda quando você manda código pro GitHub ou clica em "Run workflow"
 on:
   push:
+    branches: ["**"]
+    tags: ["v*"]          # tag v1.0, v1.1... -> publica um Release
   workflow_dispatch:
 
 jobs:
@@ -58,3 +60,23 @@ jobs:
         with:
           name: PoE2AutoFlask-windows
           path: dist/PoE2AutoFlask.exe
+
+  # Só roda quando você cria uma tag de versão (ex.: v1.0)
+  release:
+    needs: [mac, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: arquivos
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: PoE2 Auto-Flask ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            arquivos/PoE2AutoFlask.exe
+            arquivos/PoE2AutoFlask-mac.zip
